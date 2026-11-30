@@ -1,43 +1,63 @@
-// Data-driven table of block kinds. Worldgen and rendering both read this.
-
+// Block type ids. 0 = air.
 export const BLOCK = {
-  GRASS: 'grass',
-  DIRT: 'dirt',
-  STONE: 'stone',
-  STONE_PATH: 'stonePath',
-  SAKURA_BARK: 'sakuraBark',
-  SAKURA_CANOPY: 'sakuraCanopy',
-  PAGODA_ROOF: 'pagodaRoof',
-  PAGODA_WALL: 'pagodaWall',
-  LANTERN: 'lantern',
-  FLOWER: 'flower',
-  PETAL: 'petal',
+  AIR: 0,
+  GRASS: 1,
+  DIRT: 2,
+  STONE: 3,
+  STONE_PATH: 4,
+  TRUNK: 5,
+  LEAVES: 6,
+  PAGODA_WALL: 7,
+  PAGODA_ROOF: 8,
+  LANTERN: 9,
+  FLOWER: 10,
+  WATER: 11,
 };
 
-export const BLOCKS = {
-  grass: { id: 'grass', name: 'Grass', texture: 'grass.png', solid: true, breakable: true, emissive: null, collectible: false },
-  dirt: { id: 'dirt', name: 'Dirt', texture: 'dirt.png', solid: true, breakable: true, emissive: null, collectible: false },
-  stone: { id: 'stone', name: 'Stone', texture: 'stone-path.png', solid: true, breakable: true, emissive: null, collectible: false },
-  stonePath: { id: 'stonePath', name: 'Stone Path', texture: 'stone-path.png', solid: true, breakable: true, emissive: null, collectible: false },
-  sakuraBark: { id: 'sakuraBark', name: 'Sakura Bark', texture: 'sakura-bark.png', solid: true, breakable: true, emissive: null, collectible: false },
-  sakuraCanopy: { id: 'sakuraCanopy', name: 'Sakura Canopy', texture: 'sakura-canopy.png', solid: true, breakable: true, emissive: null, collectible: false },
-  pagodaRoof: { id: 'pagodaRoof', name: 'Pagoda Roof', texture: 'pagoda-roof.png', solid: true, breakable: false, emissive: null, collectible: false },
-  pagodaWall: { id: 'pagodaWall', name: 'Pagoda Wall', texture: 'pagoda-wall.png', solid: true, breakable: false, emissive: null, collectible: false },
-  lantern: { id: 'lantern', name: 'Lantern', texture: 'lantern.png', solid: true, breakable: true, emissive: 0xff8833, collectible: false },
-  flower: { id: 'flower', name: 'Flower', texture: 'kimono.png', solid: false, breakable: true, emissive: null, collectible: false },
-  petal: { id: 'petal', name: 'Sakura Petal', texture: 'face.png', solid: false, breakable: false, emissive: 0xff66aa, collectible: true },
+export const BLOCK_NAMES = {
+  [BLOCK.AIR]: 'air',
+  [BLOCK.GRASS]: 'grass',
+  [BLOCK.DIRT]: 'dirt',
+  [BLOCK.STONE]: 'stone',
+  [BLOCK.STONE_PATH]: 'stone-path',
+  [BLOCK.TRUNK]: 'trunk',
+  [BLOCK.LEAVES]: 'leaves',
+  [BLOCK.PAGODA_WALL]: 'pagoda-wall',
+  [BLOCK.PAGODA_ROOF]: 'pagoda-roof',
+  [BLOCK.LANTERN]: 'lantern',
+  [BLOCK.FLOWER]: 'flower',
+  [BLOCK.WATER]: 'water',
 };
 
-export function getBlockDef(kind) {
-  return BLOCKS[kind] || null;
+// Per-face texture keys in BoxGeometry material order: +x,-x,+y(top),-y(bottom),+z,-z. null => use color.
+export const BLOCK_FACES = {
+  [BLOCK.GRASS]: ['dirt','dirt','grass','dirt','dirt','dirt'],
+  [BLOCK.DIRT]: ['dirt','dirt','dirt','dirt','dirt','dirt'],
+  [BLOCK.STONE]: [null,null,null,null,null,null],
+  [BLOCK.STONE_PATH]: ['stone-path','stone-path','stone-path','stone-path','stone-path','stone-path'],
+  [BLOCK.TRUNK]: ['sakura-bark','sakura-bark','sakura-bark','sakura-bark','sakura-bark','sakura-bark'],
+  [BLOCK.LEAVES]: ['sakura-canopy','sakura-canopy','sakura-canopy','sakura-canopy','sakura-canopy','sakura-canopy'],
+  [BLOCK.PAGODA_WALL]: ['pagoda-wall','pagoda-wall','pagoda-wall','pagoda-wall','pagoda-wall','pagoda-wall'],
+  [BLOCK.PAGODA_ROOF]: ['pagoda-roof','pagoda-roof','pagoda-roof','pagoda-roof','pagoda-roof','pagoda-roof'],
+  [BLOCK.LANTERN]: ['lantern','lantern','lantern','lantern','lantern','lantern'],
+  [BLOCK.FLOWER]: ['grass','grass','flower','grass','grass','grass'],
+  [BLOCK.WATER]: [null,null,null,null,null,null],
+};
+
+// Per-block material flags.
+export const BLOCK_META = {
+  [BLOCK.STONE]: { color: 0x8a8a8a, transparent: false, emissive: 0 },
+  [BLOCK.WATER]: { color: 0x3a7bd5, transparent: true, opacity: 0.55, emissive: 0 },
+  [BLOCK.LANTERN]: { color: 0xffd27f, transparent: false, emissive: 0xffaa33, emissiveIntensity: 1.6 },
+  [BLOCK.LEAVES]: { color: 0xffffff, transparent: false, emissive: 0 },
+  [BLOCK.FLOWER]: { color: 0xffffff, transparent: false, emissive: 0 },
+};
+
+export function isSolid(type) {
+  return type !== BLOCK.AIR && type !== BLOCK.WATER;
 }
 
-export function isSolid(kind) {
-  const d = BLOCKS[kind];
-  return !!d && d.solid;
-}
-
-export function isBreakable(kind) {
-  const d = BLOCKS[kind];
-  return !!d && d.breakable;
+// Whether a block type lets light through.
+export function isTransparent(type) {
+  return type === BLOCK.WATER || type === BLOCK.LEAVES;
 }

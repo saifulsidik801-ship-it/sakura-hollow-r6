@@ -1,6 +1,0 @@
-[
-  { "name": "title", "shot": "title", "seed": 42, "output": "screenshots/1-title.jpg" },
-  { "name": "play", "shot": "play", "seed": 42, "output": "screenshots/2-play.jpg" },
-  { "name": "flip", "shot": "flip", "seed": 42, "output": "screenshots/3-flip.jpg" },
-  { "name": "hunt", "shot": "hunt", "seed": 42, "output": "screenshots/4-hunt.jpg" }
-]

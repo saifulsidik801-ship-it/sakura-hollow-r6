@@ -1,43 +1,71 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sakura Hollow</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1020; }
-  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  .hud { position: fixed; z-index: 5; pointer-events: none; color: #ffe9f0; font-family: system-ui, sans-serif; }
-  #petalCounter { top: 16px; left: 16px; padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 18px; }
-  #timer { top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 18px; }
-  #objective { top: 16px; right: 16px; padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 16px; max-width: 320px; text-align: right; }
-  #controls { bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 14px; }
-  #crosshair { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; }
-  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255, 233, 240, 0.85); }
-  #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
-  #crosshair::after { top: 8px; left: 0; width: 18px; height: 2px; }
-  #titleOverlay { inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
-  #winOverlay { inset: 0; display: none; align-items: center; justify-content: center; font-size: 56px; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,0.6); background: rgba(0,0,0,0.35); }
-  #gravityLabel { bottom: 64px; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 15px; }
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.min.js"
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sakura Hollow</title>
+  <!-- warm sunset theme -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #ffb08a; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+    #canvas { position: fixed; inset: 0; display: block; }
+    .hud { position: fixed; z-index: 5; pointer-events: none; }
+    #hud-tl { top: 16px; left: 16px; display: flex; flex-direction: column; gap: 6px; }
+    #hud-tr { top: 16px; right: 16px; }
+    #hud-bottom { bottom: 16px; left: 50%; transform: translateX(-50%); }
+    #crosshair { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.85); }
+    #crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+    #crosshair::after { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+    .pill { background: rgba(40,20,30,0.55); border: 1px solid rgba(255,200,200,0.35); border-radius: 8px; padding: 6px 12px; font-size: 14px; backdrop-filter: blur(4px); }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(60,25,40,0.55); backdrop-filter: blur(6px); }
+    .overlay h1 { font-size: 56px; margin-bottom: 12px; text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+    .overlay p { font-size: 18px; margin-bottom: 20px; opacity: 0.9; }
+    .overlay .cta { font-size: 20px; padding: 10px 24px; border: 2px solid #fff; border-radius: 8px; }
+    .hidden { display: none; }
+    #win-overlay { background: rgba(30,60,40,0.6); }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js"
+    }
   }
-}
-</script>
+  </script>
 </head>
 <body>
-<canvas id="game" aria-label="Sakura Hollow: collect 9 glowing sakura petals before time runs out"></canvas>
-<div id="petalCounter" class="hud"></div>
-<div id="timer" class="hud"></div>
-<div id="objective" class="hud"></div>
-<div id="controls" class="hud"></div>
-<div id="crosshair" class="hud"></div>
-<div id="titleOverlay" class="hud"></div>
-<div id="winOverlay" class="hud"></div>
-<div id="gravityLabel" class="hud"></div>
-<script type="module" src="./src/main.js"></script>
+  <canvas id="canvas"></canvas>
+
+  <div id="hud-tl" class="hud">
+    <div id="petal-count" class="pill">Petals: 0 / 9</div>
+    <div id="timer" class="pill">10:00</div>
+  </div>
+  <div id="hud-tr" class="hud">
+    <div id="gravity-label" class="pill">Gravity: Normal</div>
+  </div>
+  <div id="hud-bottom" class="hud">
+    <div class="pill">WASD move · Mouse look · Click mine/build · F/G flip gravity · R restart</div>
+  </div>
+  <div id="crosshair" class="hud"></div>
+
+  <div id="title-overlay" class="overlay">
+    <h1>Sakura Hollow</h1>
+    <p>Explore the floating island, collect 9 glowing sakura petals, flip gravity to reach the hidden garden. 10:00 on the clock.</p>
+    <div class="cta">Press Space to start</div>
+  </div>
+
+  <div id="win-overlay" class="overlay hidden">
+    <h1 id="win-title">You Win!</h1>
+    <p id="win-text">All petals collected.</p>
+    <div class="cta">Press R to restart</div>
+  </div>
+
+  <div id="lose-overlay" class="overlay hidden">
+    <h1>Time's Up</h1>
+    <p>The petals fade...</p>
+    <div class="cta">Press R to restart</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

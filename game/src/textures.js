@@ -1,55 +1,95 @@
 import * as THREE from 'three';
-import { TEXTURES } from './config.js';
-import { BLOCKS } from './blocks.js';
 
-export async function loadTextures() {
-  const loader = new THREE.TextureLoader();
-  const base = '../assets/textures/';
-  const textures = {};
-  await Promise.all(TEXTURES.map((name) => new Promise((resolve, reject) => {
-    loader.load(base + name, (tex) => {
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      textures[name] = tex;
-      resolve();
-    }, undefined, reject);
-  })));
-  return textures;
-}
+export const textures = {}; // populated by loadTextures()
 
-export function createMaterials(textures) {
-  const materials = {};
-  for (const kind in BLOCKS) {
-    const def = BLOCKS[kind];
-    const tex = textures[def.texture];
-    const mat = new THREE.MeshLambertMaterial({ map: tex });
-    if (def.emissive) {
-      mat.emissive = new THREE.Color(def.emissive);
-      mat.emissiveIntensity = (kind === 'petal') ? 2.2 : 1.4;
-    }
-    if (kind === 'petal') {
-      mat.transparent = true;
-      mat.opacity = 0.95;
-    }
-    materials[kind] = mat;
+const BASE = 'assets/textures/';
+
+function makeStoneTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#8a8a8a';
+  ctx.fillRect(0, 0, size, size);
+  // variation
+  for (let i = 0; i < 4000; i++) {
+    const v = 90 + Math.floor(Math.random() * 60);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    const x = Math.floor(Math.random() * size);
+    const y = Math.floor(Math.random() * size);
+    const w = 2 + Math.floor(Math.random() * 6);
+    const h = 2 + Math.floor(Math.random() * 6);
+    ctx.fillRect(x, y, w, h);
   }
-  return materials;
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  return t;
 }
 
-export function buildSky(scene, textures) {
-  const geo = new THREE.SphereGeometry(220, 32, 16);
-  const mat = new THREE.MeshBasicMaterial({
-    map: textures['sky.png'],
-    side: THREE.BackSide,
-    fog: false,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  scene.add(mesh);
+function makeFlowerTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  // grass base
+  ctx.fillStyle = '#4a7c3a';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 3000; i++) {
+    const g = 90 + Math.floor(Math.random() * 60);
+    ctx.fillStyle = `rgb(60,${g},40)`;
+    const x = Math.floor(Math.random() * size);
+    const y = Math.floor(Math.random() * size);
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // flowers
+  const colors = ['#ffb7c5', '#ffffff', '#ff8fab', '#ffe0e9'];
+  for (let i = 0; i < 120; i++) {
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    ctx.fillStyle = c;
+    const x = Math.floor(Math.random() * size);
+    const y = Math.floor(Math.random() * size);
+    ctx.beginPath();
+    ctx.arc(x, y, 4 + Math.random() * 4, 0, Math.PI * 2);
+    ctx.fill();
+    // center
+    ctx.fillStyle = '#ffdd55';
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  return t;
+}
 
-  scene.fog = new THREE.Fog(0xffb088, 50, 170);
-  scene.background = new THREE.Color(0xffa37a);
-  return mesh;
+export function loadTextures() {
+  return new Promise((resolve) => {
+    const manager = new THREE.LoadingManager(() => {
+      // procedural
+      textures.stone = makeStoneTexture();
+      textures.flower = makeFlowerTexture();
+      resolve();
+    });
+    const loader = new THREE.TextureLoader(manager);
+    const add = (name, file) => {
+      const t = loader.load(BASE + file);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.NearestFilter;
+      textures[name] = t;
+    };
+    add('grass', 'grass.png');
+    add('dirt', 'dirt.png');
+    add('stone-path', 'stone-path.png');
+    add('sakura-bark', 'sakura-bark.png');
+    add('sakura-canopy', 'sakura-canopy.png');
+    add('pagoda-wall', 'pagoda-wall.png');
+    add('pagoda-roof', 'pagoda-roof.png');
+    add('lantern', 'lantern.png');
+    add('sky', 'sky.png');
+  });
 }
