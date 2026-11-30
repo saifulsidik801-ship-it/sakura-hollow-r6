@@ -48,7 +48,7 @@ export const BLOCK_FACES = {
 export const BLOCK_META = {
   [BLOCK.STONE]: { color: 0x8a8a8a, transparent: false, emissive: 0 },
   [BLOCK.WATER]: { color: 0x3a7bd5, transparent: true, opacity: 0.55, emissive: 0 },
-  [BLOCK.LANTERN]: { color: 0xffd27f, transparent: false, emissive: 0xffaa33, emissiveIntensity: 1.6 },
+  [BLOCK.LANTERN]: { color: 0xffd27f, transparent: false, emissive: 0xffaa33, emissiveIntensity: 0.7 },
   [BLOCK.LEAVES]: { color: 0xffffff, transparent: false, emissive: 0 },
   [BLOCK.FLOWER]: { color: 0xffffff, transparent: false, emissive: 0 },
 };
