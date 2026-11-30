@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakura Hollow</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1020; }
+  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; z-index: 5; pointer-events: none; color: #ffe9f0; font-family: system-ui, sans-serif; }
+  #petalCounter { top: 16px; left: 16px; padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 18px; }
+  #timer { top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 18px; }
+  #objective { top: 16px; right: 16px; padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 16px; max-width: 320px; text-align: right; }
+  #controls { bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 14px; }
+  #crosshair { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; }
+  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255, 233, 240, 0.85); }
+  #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+  #crosshair::after { top: 8px; left: 0; width: 18px; height: 2px; }
+  #titleOverlay { inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  #winOverlay { inset: 0; display: none; align-items: center; justify-content: center; font-size: 56px; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,0.6); background: rgba(0,0,0,0.35); }
+  #gravityLabel { bottom: 64px; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: rgba(20, 8, 16, 0.55); border-radius: 10px; font-size: 15px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game" aria-label="Sakura Hollow: collect 9 glowing sakura petals before time runs out"></canvas>
+<div id="petalCounter" class="hud"></div>
+<div id="timer" class="hud"></div>
+<div id="objective" class="hud"></div>
+<div id="controls" class="hud"></div>
+<div id="crosshair" class="hud"></div>
+<div id="titleOverlay" class="hud"></div>
+<div id="winOverlay" class="hud"></div>
+<div id="gravityLabel" class="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
