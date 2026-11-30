@@ -63,6 +63,30 @@ export class Particles {
     this._v = new THREE.Vector3();
     this._s = new THREE.Vector3(1, 1, 1);
     this._axis = new THREE.Vector3(0, 1, 0);
+
+    // Burst particles (pink)
+    const burstGeo = new THREE.PlaneGeometry(0.12, 0.12);
+    const burstMat = new THREE.MeshBasicMaterial({ color: 0xff66aa, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.burstMesh = new THREE.InstancedMesh(burstGeo, burstMat, 128);
+    this.burstMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(this.burstMesh);
+    this.bursts = [];
+  }
+
+  burst(x, y, z) {
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.5 + Math.random() * 2.5;
+      this.bursts.push({
+        x, y, z,
+        vx: Math.cos(a) * sp,
+        vy: (Math.random() - 0.3) * 3,
+        vz: Math.sin(a) * sp,
+        life: 0.7 + Math.random() * 0.4,
+        age: 0,
+      });
+    }
+    if (this.bursts.length > 120) this.bursts.splice(0, this.bursts.length - 120);
   }
 
   update(delta, gravityFlipped) {
@@ -120,5 +144,29 @@ export class Particles {
       this.ffMesh.setMatrixAt(i, m);
     }
     this.ffMesh.instanceMatrix.needsUpdate = true;
+
+    // Burst update
+    const bm = this.burstMesh;
+    let bi = 0;
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const b = this.bursts[i];
+      b.age += delta;
+      if (b.age >= b.life) { this.bursts.splice(i, 1); continue; }
+      b.x += b.vx * delta;
+      b.y += b.vy * delta;
+      b.z += b.vz * delta;
+      b.vy -= (gravityFlipped ? -1 : 1) * 6 * delta;
+      const s = 1 - b.age / b.life;
+      const m = this._m;
+      const q = this._q;
+      const v = this._v;
+      q.identity();
+      v.set(b.x, b.y, b.z);
+      this._s.set(s, s, s);
+      m.compose(v, q, this._s);
+      if (bi < 128) bm.setMatrixAt(bi++, m);
+    }
+    bm.count = bi;
+    bm.instanceMatrix.needsUpdate = true;
   }
 }
